@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Engineering + DDIA Roadmap Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#101014',
+              850: '#16161c',
+              800: '#1e1e26',
+              700: '#2a2a35',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Ajustes globales para experiencia táctil mobile-first */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    /* Ocultar scrollbar en pestañas horizontales manteniendo scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Animación sutil para badge completado */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Estilo del checkbox táctil personalizado */
+    .custom-checkbox {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .custom-checkbox.checked-course {
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      border-color: transparent;
+    }
+    .custom-checkbox.checked-ddia {
+      background: linear-gradient(135deg, #f59e0b, #10b981);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-surface-950 text-zinc-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-24">
+
+  <!-- Toast de notificaciones (reemplaza alert()) -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2 w-[90%] max-w-sm">
+    <div class="bg-surface-800 border border-zinc-700/80 text-zinc-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium backdrop-blur-md">
+      <span id="toast-icon" class="text-cyan-400 shrink-0"></span>
+      <span id="toast-message" class="leading-snug"></span>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación / Respaldo (sin confirm()) -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-4">
+    <div class="bg-surface-900 border border-zinc-800 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-semibold text-white">Gestión de Progreso</h3>
+        <button onclick="closeModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-surface-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-zinc-300 space-y-3"></div>
+      <div id="modal-actions" class="flex flex-col sm:flex-row gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- HEADER STICKY COMPACTO -->
+  <header class="sticky top-0 z-40 bg-surface-950/90 backdrop-blur-xl border-b border-zinc-800/80">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+      <!-- Fila 1: Título + Botón Continuar + Ajustes -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">AI Engineering + DDIA</h1>
+          </div>
+          <p class="text-[11px] text-zinc-400 font-mono truncate">Roadmap 12 Semanas · Data → AI Engineer</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="scrollToNextPending()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/30 active:scale-95 transition text-xs font-semibold flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+            <span>Continuar</span>
+          </button>
+          <button onclick="openBackupModal()" aria-label="Respaldo y opciones" class="p-2 rounded-xl bg-surface-850 border border-zinc-800 text-zinc-400 hover:text-white active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fila 2: Barra de Progreso Global + 2 Mini-indicadores -->
+      <div class="bg-surface-900/90 border border-zinc-800/80 rounded-2xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-zinc-400 font-medium">Progreso Total</span>
+          <span id="global-percent" class="font-mono font-bold text-white">0% (0/31)</span>
+        </div>
+        <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden">
+          <div id="global-bar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-emerald-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+        <!-- Mini-indicadores separados -->
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <div class="bg-surface-850/90 rounded-xl px-2.5 py-1.5 border border-cyan-500/15 flex items-center justify-between">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+              <span class="text-[11px] text-zinc-300 truncate">Cursos & Proy.</span>
+            </div>
+            <span id="courses-stat" class="font-mono text-[11px] font-semibold text-cyan-300 ml-1">0/19</span>
+          </div>
+          <div class="bg-surface-850/90 rounded-xl px-2.5 py-1.5 border border-amber-500/15 flex items-center justify-between">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span class="text-[11px] text-zinc-300 truncate">Libro DDIA</span>
+            </div>
+            <span id="ddia-stat" class="font-mono text-[11px] font-semibold text-amber-300 ml-1">0/12</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 3: Controles de Vista (Semanas vs Meses) + Filtro Estado -->
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <!-- Selector Vista -->
+        <div class="flex bg-surface-900 p-1 rounded-xl border border-zinc-800/80 text-xs font-medium">
+          <button id="view-weeks-btn" onclick="setViewMode('weeks')" class="px-2.5 py-1 rounded-lg bg-surface-700 text-white shadow-sm transition">
+            Semanas
+          </button>
+          <button id="view-months-btn" onclick="setViewMode('months')" class="px-2.5 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 transition">
+            Por Mes
+          </button>
+        </div>
+
+        <!-- Filtro Estado -->
+        <div class="flex bg-surface-900 p-1 rounded-xl border border-zinc-800/80 text-xs font-medium">
+          <button id="filter-all" onclick="setStatusFilter('all')" class="px-2.5 py-1 rounded-lg bg-surface-700 text-white transition">Todos</button>
+          <button id="filter-pending" onclick="setStatusFilter('pending')" class="px-2.5 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 transition">Pend.</button>
+          <button id="filter-done" onclick="setStatusFilter('done')" class="px-2.5 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 transition">Listos</button>
+        </div>
+      </div>
+
+      <!-- Fila 4: Pestañas de Navegación Rápida (Meses o Semanas según modo) -->
+      <div id="quick-nav-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Renderizado dinámico por JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main id="roadmap-container" class="max-w-2xl mx-auto px-4 pt-4 space-y-6">
+    <!-- Renderizado dinámico por JS -->
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR TÁCTIL (Para saltar rápido entre Meses con una mano) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-surface-950/95 backdrop-blur-xl border-t border-zinc-800/90 px-3 py-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1.5">
+      <button onclick="jumpToMonth(1)" id="nav-m1" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-white hover:bg-surface-850 active:scale-95 transition">
+        <span class="text-[11px] font-bold tracking-wide">MES 1</span>
+        <span id="nav-m1-sub" class="text-[10px] font-mono text-zinc-500">Sem 1–4</span>
+      </button>
+      <button onclick="jumpToMonth(2)" id="nav-m2" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-white hover:bg-surface-850 active:scale-95 transition">
+        <span class="text-[11px] font-bold tracking-wide">MES 2</span>
+        <span id="nav-m2-sub" class="text-[10px] font-mono text-zinc-500">Sem 5–8</span>
+      </button>
+      <button onclick="jumpToMonth(3)" id="nav-m3" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-white hover:bg-surface-850 active:scale-95 transition">
+        <span class="text-[11px] font-bold tracking-wide">MES 3</span>
+        <span id="nav-m3-sub" class="text-[10px] font-mono text-zinc-500">Sem 9–12</span>
+      </button>
+      <button onclick="scrollToTop()" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-cyan-400 hover:bg-surface-850 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+        <span class="text-[10px] font-medium">Arriba</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- JAVASCRIPT DE DATOS Y LÓGICA -->
+  <script>
+    /**
+     * Estructura completa de datos de las 12 semanas.
+     * Incluye categorías ('course', 'project', 'ddia'), enlaces reales, conexiones con AI Engineering
+     * y prompts personalizados por capítulo de DDIA.
+     */
+    const ROADMAP_DATA = [
+      {
+        month: 1,
+        monthTitle: "MES 1: Productividad Agéntica + Fundamentos de Datos",
+        monthSubtitle: "Parte I DDIA · Flujos con agentes de código y bases de almacenamiento",
+        weeks: [
+          {
+            week: 1,
+            title: "Semana 1 · Marcos de Delegación & Confiabilidad",
+            items: [
+              {
+                id: "w1-c1",
+                type: "course",
+                tag: "Curso",
+                title: "AI Fluency for Builders",
+                platform: "Claude Academy",
+                duration: "3h",
+                url: "https://academy.claude.com/courses/ai-fluency-for-builders"
+              },
+              {
+                id: "w1-c2",
+                type: "course",
+                tag: "Curso",
+                title: "Agents and Workflows",
+                platform: "OpenAI Academy",
+                duration: "1.5h",
+                url: "https://academy.openai.com/home/courses/agents-and-workflows-y0qoc"
+              },
+              {
+                id: "w1-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 1",
+                title: "Cap. 1: Reliable, Scalable, and Maintainable Applications",
+                chapterRef: "Capítulo 1 (Reliable, Scalable, and Maintainable Applications)",
+                connection: "SLAs, latencia p99 y tolerancia a fallos en APIs de inferencia y pipelines de agentes.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 2,
+            title: "Semana 2 · Spec-Driven Dev & Modelos de Datos",
+            items: [
+              {
+                id: "w2-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Spec-Driven Development with Coding Agents",
+                platform: "DeepLearning.AI",
+                duration: "1h 26m",
+                url: "https://www.deeplearning.ai/courses/spec-driven-development-with-coding-agents"
+              },
+              {
+                id: "w2-c2",
+                type: "course",
+                tag: "Curso",
+                title: "Claude Code: A Highly Agentic Coding Assistant",
+                platform: "DeepLearning.AI",
+                duration: "2h",
+                url: "https://www.deeplearning.ai/short-courses/claude-code-a-highly-agentic-coding-assistant/"
+              },
+              {
+                id: "w2-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 2",
+                title: "Cap. 2: Data Models and Query Languages",
+                chapterRef: "Capítulo 2 (Data Models and Query Languages)",
+                connection: "SQL vs Documentos vs Grafos para estructurar memoria episódica/semántica y GraphRAG.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 3,
+            title: "Semana 3 · Flujos Cloud-to-Local & Motores de Almacenamiento",
+            items: [
+              {
+                id: "w3-c1",
+                type: "course",
+                tag: "Curso",
+                title: "AI Coding Workflows: From Cloud to Local",
+                platform: "DeepLearning.AI",
+                duration: "1h 32m",
+                url: "https://www.deeplearning.ai/courses/ai-coding-workflows-from-cloud-to-local"
+              },
+              {
+                id: "w3-c2",
+                type: "course",
+                tag: "Curso",
+                title: "AI Code Review",
+                platform: "DeepLearning.AI",
+                duration: "1h 4m",
+                url: "https://www.deeplearning.ai/courses/ai-code-review"
+              },
+              {
+                id: "w3-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 3",
+                title: "Cap. 3: Storage and Retrieval",
+                chapterRef: "Capítulo 3 (Storage and Retrieval)",
+                connection: "LSM-Trees, B-Trees y columnas: cómo funcionan por debajo las bases vectoriales y motores OLAP.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 4,
+            title: "Semana 4 · Contratos Tipados con Pydantic & Serialización",
+            items: [
+              {
+                id: "w4-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Pydantic for LLM Workflows",
+                platform: "DeepLearning.AI",
+                duration: "1h 50m",
+                url: "https://www.deeplearning.ai/courses/pydantic-for-llm-workflows"
+              },
+              {
+                id: "w4-p1",
+                type: "project",
+                tag: "Proyecto",
+                title: "Hyperskill: Introduction to AI Engineering with Python — Bloque 1: Fundamentos y APIs",
+                platform: "Hyperskill",
+                duration: "Bloque 1",
+                url: "https://hyperskill.org/courses/144-introduction-to-ai-engineering"
+              },
+              {
+                id: "w4-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 4",
+                title: "Cap. 4: Encoding and Evolution",
+                chapterRef: "Capítulo 4 (Encoding and Evolution)",
+                connection: "JSON Schemas, evolución de esquemas hacia adelante/atrás, contratos de datos y Structured Outputs.",
+                ddiaCount: 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        month: 2,
+        monthTitle: "MES 2: Ingeniería de Contexto, MCP + Sistemas Distribuidos",
+        monthSubtitle: "Parte II DDIA · Protocolos de contexto, RAG y escalabilidad multi-nodo",
+        weeks: [
+          {
+            week: 5,
+            title: "Semana 5 · Protocolo MCP, RAG & Replicación",
+            items: [
+              {
+                id: "w5-c1",
+                type: "course",
+                tag: "Curso",
+                title: "MCP: Build Rich-Context AI Apps with Anthropic",
+                platform: "DeepLearning.AI",
+                duration: "1h 58m",
+                url: "https://www.deeplearning.ai/courses/mcp-build-rich-context-ai-apps-with-anthropic"
+              },
+              {
+                id: "w5-p1",
+                type: "project",
+                tag: "Proyecto",
+                title: "Hyperskill: Bloque 2 — RAG & Vector Stores",
+                platform: "Hyperskill",
+                duration: "Bloque 2",
+                url: "https://hyperskill.org/courses/144-introduction-to-ai-engineering"
+              },
+              {
+                id: "w5-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 5",
+                title: "Cap. 5: Replication",
+                chapterRef: "Capítulo 5 (Replication)",
+                connection: "Replicación líder-seguidor y lag de lectura al actualizar embeddings y consultar estado de agentes.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 6,
+            title: "Semana 6 · Context Engineering (Mód. 1) & Particionamiento",
+            items: [
+              {
+                id: "w6-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Context Engineering — Módulo 1",
+                platform: "DeepLearning.AI",
+                duration: "~7h de 20h",
+                url: "https://www.deeplearning.ai/courses/context-engineering"
+              },
+              {
+                id: "w6-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 6",
+                title: "Cap. 6: Partitioning",
+                chapterRef: "Capítulo 6 (Partitioning)",
+                connection: "Sharding de índices vectoriales HNSW, particionamiento multi-tenant y data warehouses.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 7,
+            title: "Semana 7 · Context Engineering (Mód. 2) & Transacciones",
+            items: [
+              {
+                id: "w7-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Context Engineering — Módulo 2",
+                platform: "DeepLearning.AI",
+                duration: "~7h de 20h",
+                url: "https://www.deeplearning.ai/courses/context-engineering"
+              },
+              {
+                id: "w7-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 7",
+                title: "Cap. 7: Transactions",
+                chapterRef: "Capítulo 7 (Transactions)",
+                connection: "Niveles de aislamiento, condiciones de carrera e idempotencia cuando múltiples agentes escriben estado.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 8,
+            title: "Semana 8 · Context Engineering (Cierre) & Consenso Distribuido",
+            items: [
+              {
+                id: "w8-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Context Engineering — Módulo 3 y Cierre",
+                platform: "DeepLearning.AI",
+                duration: "~6h de 20h",
+                url: "https://www.deeplearning.ai/courses/context-engineering"
+              },
+              {
+                id: "w8-d1",
+                type: "ddia",
+                tag: "DDIA · Caps. 8 & 9",
+                title: "Cap. 8: The Trouble with Distributed Systems + Cap. 9: Consistency and Consensus",
+                chapterRef: "Capítulos 8 y 9 (The Trouble with Distributed Systems & Consistency and Consensus)",
+                connection: "Timeouts, fallos parciales, linearizabilidad y coordinación confiable de flujos multi-agente.",
+                ddiaCount: 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        month: 3,
+        monthTitle: "MES 3: Data Agents, Evaluación + Batch y Streaming",
+        monthSubtitle: "Parte III DDIA · Agentes sobre datos tabulares, gobernanza y evaluación en producción",
+        weeks: [
+          {
+            week: 9,
+            title: "Semana 9 · Data Agents, Modelos Tabulares & Batch",
+            items: [
+              {
+                id: "w9-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Building and Evaluating Data Agents",
+                platform: "DeepLearning.AI",
+                duration: "1h 59m",
+                url: "https://www.deeplearning.ai/courses/building-and-evaluating-data-agents"
+              },
+              {
+                id: "w9-c2",
+                type: "course",
+                tag: "Curso",
+                title: "Tabular Foundation Models for Data Science Agents",
+                platform: "DeepLearning.AI",
+                duration: "1h 32m",
+                url: "https://www.deeplearning.ai/courses/tabular-foundation-models-for-data-science-agents"
+              },
+              {
+                id: "w9-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 10",
+                title: "Cap. 10: Batch Processing",
+                chapterRef: "Capítulo 10 (Batch Processing)",
+                connection: "Pipelines offline de ingesta masiva, generación de embeddings en batch y datasets de evaluación.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 10,
+            title: "Semana 10 · Gobernanza, Evaluación (Mód. 1) & Streaming",
+            items: [
+              {
+                id: "w10-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Governing AI Agents",
+                platform: "DeepLearning.AI",
+                duration: "1h 30m",
+                url: "https://www.deeplearning.ai/courses/governing-ai-agents"
+              },
+              {
+                id: "w10-c2",
+                type: "course",
+                tag: "Curso",
+                title: "Evaluating and Improving Agentic Applications — Módulo 1",
+                platform: "DeepLearning.AI",
+                duration: "~5h de 15h",
+                url: "https://www.deeplearning.ai/courses/evaluating-and-improving-agentic-applications"
+              },
+              {
+                id: "w10-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 11",
+                title: "Cap. 11: Stream Processing",
+                chapterRef: "Capítulo 11 (Stream Processing)",
+                connection: "CDC (Change Data Capture), Kafka y actualización continua de índices vectoriales y contexto vivo.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 11,
+            title: "Semana 11 · Evaluación (Mód. 2) & Futuro de Sistemas de Datos",
+            items: [
+              {
+                id: "w11-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Evaluating and Improving Agentic Applications — Módulo 2",
+                platform: "DeepLearning.AI",
+                duration: "~5h de 15h",
+                url: "https://www.deeplearning.ai/courses/evaluating-and-improving-agentic-applications"
+              },
+              {
+                id: "w11-d1",
+                type: "ddia",
+                tag: "DDIA · Cap. 12",
+                title: "Cap. 12: The Future of Data Systems",
+                chapterRef: "Capítulo 12 (The Future of Data Systems)",
+                connection: "Unbundling de bases de datos, flujos de datos derivados, auditoría y observabilidad end-to-end.",
+                ddiaCount: 1
+              }
+            ]
+          },
+          {
+            week: 12,
+            title: "Semana 12 · Evaluación Final, Despliegue & Consolidación",
+            items: [
+              {
+                id: "w12-c1",
+                type: "course",
+                tag: "Curso",
+                title: "Evaluating and Improving Agentic Applications — Módulo 3 y Cierre",
+                platform: "DeepLearning.AI",
+                duration: "~5h de 15h",
+                url: "https://www.deeplearning.ai/courses/evaluating-and-improving-agentic-applications"
+              },
+              {
+                id: "w12-p1",
+                type: "project",
+                tag: "Proyecto",
+                title: "Hyperskill: Bloque 3 — Agentes completos, despliegue y consolidación de notas",
+                platform: "Hyperskill",
+                duration: "Bloque 3",
+                url: "https://hyperskill.org/courses/144-introduction-to-ai-engineering"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'ai_ddia_roadmap_v1';
+
+    // Estado de la aplicación
+    let appState = {
+      completed: {},     // { [itemId]: true }
+      notes: {},         // { [weekNumber]: "texto..." }
+      openNotes: {},     // { [weekNumber]: boolean }
+      viewMode: 'weeks', // 'weeks' | 'months'
+      statusFilter: 'all', // 'all' | 'pending' | 'done'
+      selectedMonth: 'all' // 'all' | 1 | 2 | 3
+    };
+
+    // Cargar desde localStorage con manejo de errores
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            completed: parsed.completed || {},
+            notes: parsed.notes || {},
+            openNotes: parsed.openNotes || {}
+          };
+        }
+      } catch (e) {
+        console.error('Error cargando estado de localStorage:', e);
+      }
+    }
+
+    // Guardar en localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completed: appState.completed,
+          notes: appState.notes,
+          viewMode: appState.viewMode,
+          statusFilter: appState.statusFilter,
+          selectedMonth: appState.selectedMonth
+        }));
+      } catch (e) {
+        console.error('Error guardando estado en localStorage:', e);
+      }
+    }
+
+    // Mostrar notificación Toast elegante
+    let toastTimeout;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      if (type === 'success') {
+        iconEl.innerHTML = `<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>`;
+      } else if (type === 'amber') {
+        iconEl.innerHTML = `<svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>`;
+      } else {
+        iconEl.innerHTML = `<svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+      }
+
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    // Copiar texto al portapapeles usando execCommand (compatible con iframes y móviles)
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successMsg || 'Copiado al portapapeles', 'amber');
+        } else {
+          showToast('No se pudo copiar automáticamente', 'info');
+        }
+      } catch (err) {
+        console.error('Error al copiar:', err);
+        showToast('Error al copiar al portapapeles', 'info');
+      }
+    }
+
+    // Copiar prompt de repaso para DDIA
+    function copyDdiaPrompt(itemId) {
+      let foundItem = null;
+      for (const m of ROADMAP_DATA) {
+        for (const w of m.weeks) {
+          const item = w.items.find(i => i.id === itemId);
+          if (item) { foundItem = item; break; }
+        }
+        if (foundItem) break;
+      }
+      if (!foundItem) return;
+
+      const prompt = `Acabo de leer el ${foundItem.chapterRef} del libro "Designing Data-Intensive Applications" (DDIA) de Martin Kleppmann.\n\nActúa como un Staff AI & Data Engineer. Hazme 3 preguntas de arquitectura desafiantes y prácticas que conecten directamente los conceptos clave de este capítulo con sistemas reales de AI Engineering (por ejemplo: ${foundItem.connection}).\n\nHazme una pregunta a la vez, espera mi respuesta y dame feedback técnico crítico antes de pasar a la siguiente.`;
+
+      copyTextToClipboard(prompt, 'Prompt de DDIA copiado para Gemini/Claude');
+    }
+
+    // Alternar checkbox de un ítem
+    function toggleItem(itemId, weekNumber) {
+      const wasCompleted = !!appState.completed[itemId];
+      if (wasCompleted) {
+        delete appState.completed[itemId];
+      } else {
+        appState.completed[itemId] = true;
+      }
+      saveState();
+
+      // Verificar si se completó el 100% de la semana recién tildada
+      if (!wasCompleted) {
+        const weekObj = findWeek(weekNumber);
+        if (weekObj && weekObj.items.every(i => !!appState.completed[i.id])) {
+          showToast(`¡Semana ${weekNumber} completada al 100%!`, 'success');
+        }
+      }
+
+      renderAll();
+    }
+
+    // Buscar semana por número
+    function findWeek(weekNumber) {
+      for (const m of ROADMAP_DATA) {
+        const w = m.weeks.find(wk => wk.week === weekNumber);
+        if (w) return w;
+      }
+      return null;
+    }
+
+    // Alternar panel de notas por semana
+    function toggleWeekNotes(weekNumber) {
+      appState.openNotes[weekNumber] = !appState.openNotes[weekNumber];
+      renderRoadmap();
+      if (appState.openNotes[weekNumber]) {
+        setTimeout(() => {
+          const ta = document.getElementById(`notes-textarea-${weekNumber}`);
+          if (ta) ta.focus();
+        }, 50);
+      }
+    }
+
+    // Guardar nota automáticamente al escribir
+    function handleNoteInput(weekNumber, value) {
+      if (value.trim() === '') {
+        delete appState.notes[weekNumber];
+      } else {
+        appState.notes[weekNumber] = value;
+      }
+      saveState();
+      // Actualizar indicador visual sin re-renderizar todo el textarea para no perder el foco
+      const indicator = document.getElementById(`note-status-${weekNumber}`);
+      if (indicator) {
+        indicator.textContent = 'Guardado ✓';
+        indicator.classList.remove('text-zinc-500');
+        indicator.classList.add('text-emerald-400');
+      }
+    }
+
+    // Cambiar modo de vista ('weeks' | 'months')
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      if (mode === 'weeks') {
+        appState.selectedMonth = 'all';
+      } else if (mode === 'months' && appState.selectedMonth === 'all') {
+        appState.selectedMonth = 1;
+      }
+      saveState();
+      renderAll();
+    }
+
+    // Cambiar filtro de estado ('all' | 'pending' | 'done')
+    function setStatusFilter(filter) {
+      appState.statusFilter = filter;
+      saveState();
+      renderAll();
+    }
+
+    // Seleccionar mes en vista por Mes
+    function selectMonthTab(monthNum) {
+      appState.selectedMonth = monthNum;
+      saveState();
+      renderAll();
+    }
+
+    // Saltar a un mes desde la barra inferior
+    function jumpToMonth(monthNum) {
+      if (appState.viewMode === 'months') {
+        appState.selectedMonth = monthNum;
+        saveState();
+        renderAll();
+        scrollToTop();
+      } else {
+        const el = document.getElementById(`month-section-${monthNum}`);
+        if (el) {
+          const headerOffset = 185;
+          const elementPosition = el.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        }
+      }
+    }
+
+    // Saltar a una semana específica
+    function jumpToWeek(weekNum) {
+      // Asegurar que la semana sea visible
+      const monthObj = ROADMAP_DATA.find(m => m.weeks.some(w => w.week === weekNum));
+      if (appState.viewMode === 'months' && monthObj) {
+        appState.selectedMonth = monthObj.month;
+        renderAll();
+      }
+      setTimeout(() => {
+        const el = document.getElementById(`week-card-${weekNum}`);
+        if (el) {
+          const headerOffset = 185;
+          const elementPosition = el.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        }
+      }, 40);
+    }
+
+    // Botón "Continuar donde dejé": scroll a la primera semana con ítems pendientes
+    function scrollToNextPending() {
+      // Si el filtro estaba en "Listos", cambiar a "Todos" para poder ver pendientes
+      if (appState.statusFilter === 'done') {
+        appState.statusFilter = 'all';
+        saveState();
+        renderAll();
+      }
+
+      let targetWeek = null;
+      let targetMonth = null;
+
+      for (const m of ROADMAP_DATA) {
+        for (const w of m.weeks) {
+          const hasPending = w.items.some(i => !appState.completed[i.id]);
+          if (hasPending) {
+            targetWeek = w.week;
+            targetMonth = m.month;
+            break;
+          }
+        }
+        if (targetWeek) break;
+      }
+
+      if (!targetWeek) {
+        showToast('¡Felicitaciones! Ya completaste las 12 semanas 🎉', 'success');
+        return;
+      }
+
+      if (appState.viewMode === 'months' && appState.selectedMonth !== targetMonth) {
+        appState.selectedMonth = targetMonth;
+        renderAll();
+      }
+
+      setTimeout(() => {
+        const el = document.getElementById(`week-card-${targetWeek}`);
+        if (el) {
+          const headerOffset = 185;
+          const elementPosition = el.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+          showToast(`Continuando en Semana ${targetWeek}`, 'info');
+        }
+      }, 50);
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Calcular métricas globales y por categoría
+    function calculateStats() {
+      let totalItems = 0;
+      let completedItems = 0;
+
+      let totalCourses = 0;
+      let completedCourses = 0;
+
+      let totalDdiaChapters = 0; // 12 capítulos en total (Sem 8 cuenta 2)
+      let completedDdiaChapters = 0;
+
+      ROADMAP_DATA.forEach(m => {
+        m.weeks.forEach(w => {
+          w.items.forEach(item => {
+            const isDone = !!appState.completed[item.id];
+            totalItems++;
+            if (isDone) completedItems++;
+
+            if (item.type === 'ddia') {
+              const weight = item.ddiaCount || 1;
+              totalDdiaChapters += weight;
+              if (isDone) completedDdiaChapters += weight;
+            } else {
+              totalCourses++;
+              if (isDone) completedCourses++;
+            }
+          });
+        });
+      });
+
+      const globalPct = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+      return {
+        totalItems,
+        completedItems,
+        globalPct,
+        totalCourses,
+        completedCourses,
+        totalDdiaChapters,
+        completedDdiaChapters
+      };
+    }
+
+    // Actualizar estadísticas en el header y navegación
+    function renderStats() {
+      const stats = calculateStats();
+      document.getElementById('global-percent').textContent = `${stats.globalPct}% (${stats.completedItems}/${stats.totalItems})`;
+      document.getElementById('global-bar').style.width = `${stats.globalPct}%`;
+      document.getElementById('courses-stat').textContent = `${stats.completedCourses}/${stats.totalCourses}`;
+      document.getElementById('ddia-stat').textContent = `${stats.completedDdiaChapters}/${stats.totalDdiaChapters}`;
+
+      // Actualizar estado de botones de vista
+      const btnWeeks = document.getElementById('view-weeks-btn');
+      const btnMonths = document.getElementById('view-months-btn');
+      if (appState.viewMode === 'weeks') {
+        btnWeeks.className = 'px-2.5 py-1 rounded-lg bg-surface-700 text-white shadow-sm transition';
+        btnMonths.className = 'px-2.5 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 transition';
+      } else {
+        btnMonths.className = 'px-2.5 py-1 rounded-lg bg-surface-700 text-white shadow-sm transition';
+        btnWeeks.className = 'px-2.5 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 transition';
+      }
+
+      // Actualizar estado de botones de filtro
+      ['all', 'pending', 'done'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (appState.statusFilter === f) {
+          btn.className = 'px-2.5 py-1 rounded-lg bg-surface-700 text-white transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 transition';
+        }
+      });
+
+      // Actualizar progreso por mes en barra inferior
+      ROADMAP_DATA.forEach(m => {
+        let mTotal = 0, mDone = 0;
+        m.weeks.forEach(w => w.items.forEach(i => {
+          mTotal++;
+          if (appState.completed[i.id]) mDone++;
+        }));
+        const subEl = document.getElementById(`nav-m${m.month}-sub`);
+        const navBtn = document.getElementById(`nav-m${m.month}`);
+        if (subEl) subEl.textContent = `${mDone}/${mTotal} listos`;
+        if (navBtn) {
+          if (appState.viewMode === 'months' && appState.selectedMonth === m.month) {
+            navBtn.classList.add('bg-surface-850', 'text-cyan-300', 'border', 'border-cyan-500/30');
+            navBtn.classList.remove('text-zinc-400');
+          } else {
+            navBtn.classList.remove('bg-surface-850', 'text-cyan-300', 'border', 'border-cyan-500/30');
+            navBtn.classList.add('text-zinc-400');
+          }
+        }
+      });
+    }
+
+    // Renderizar pestañas horizontales rápidas en el header
+    function renderQuickTabs() {
+      const container = document.getElementById('quick-nav-tabs');
+      if (appState.viewMode === 'months') {
+        container.innerHTML = ROADMAP_DATA.map(m => {
+          const active = appState.selectedMonth === m.month;
+          let mTotal = 0, mDone = 0;
+          m.weeks.forEach(w => w.items.forEach(i => {
+            mTotal++;
+            if (appState.completed[i.id]) mDone++;
+          }));
+          const isComplete = mDone === mTotal;
+          return `
+            <button onclick="selectMonthTab(${m.month})"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition flex items-center gap-1.5 ${
+                active
+                  ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+                  : 'bg-surface-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+              }">
+              <span>Mes ${m.month}</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md ${isComplete ? 'bg-emerald-500/20 text-emerald-300' : 'bg-surface-800 text-zinc-400'}">${mDone}/${mTotal}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        // Chips de Semanas 1–12
+        const chips = [];
+        ROADMAP_DATA.forEach(m => {
+          m.weeks.forEach(w => {
+            const doneCount = w.items.filter(i => !!appState.completed[i.id]).length;
+            const totalCount = w.items.length;
+            const allDone = doneCount === totalCount;
+            const partial = doneCount > 0 && !allDone;
+            chips.push(`
+              <button onclick="jumpToWeek(${w.week})"
+                class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-mono border transition flex items-center gap-1 ${
+                  allDone
+                    ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                    : partial
+                      ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300'
+                      : 'bg-surface-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                }">
+                <span>S${w.week}</span>
+                ${allDone ? '<span>✓</span>' : ''}
+              </button>
+            `);
+          });
+        });
+        container.innerHTML = chips.join('');
+      }
+    }
+
+    // Renderizar tarjetas de meses, semanas e ítems
+    function renderRoadmap() {
+      const container = document.getElementById('roadmap-container');
+      const monthsToRender = appState.viewMode === 'months'
+        ? ROADMAP_DATA.filter(m => m.month === appState.selectedMonth)
+        : ROADMAP_DATA;
+
+      let html = '';
+      let visibleWeeksCount = 0;
+
+      monthsToRender.forEach(monthObj => {
+        // Filtrar semanas según filtro de estado
+        const filteredWeeks = monthObj.weeks.map(weekObj => {
+          const visibleItems = weekObj.items.filter(item => {
+            const isDone = !!appState.completed[item.id];
+            if (appState.statusFilter === 'pending') return !isDone;
+            if (appState.statusFilter === 'done') return isDone;
+            return true;
+          });
+          return { ...weekObj, visibleItems };
+        }).filter(w => w.visibleItems.length > 0);
+
+        if (filteredWeeks.length === 0) return;
+
+        html += `
+          <section id="month-section-${monthObj.month}" class="space-y-3.5">
+            <!-- Encabezado del Mes -->
+            <div class="px-1 pt-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-[11px] font-semibold">
+                  FASE ${monthObj.month}
+                </span>
+                <div class="h-px flex-1 bg-zinc-800/80"></div>
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-white mt-1.5 leading-snug">${monthObj.monthTitle}</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">${monthObj.monthSubtitle}</p>
+            </div>
+        `;
+
+        filteredWeeks.forEach(weekObj => {
+          visibleWeeksCount++;
+          const totalWeekItems = weekObj.items.length;
+          const doneWeekItems = weekObj.items.filter(i => !!appState.completed[i.id]).length;
+          const isWeekCompleted = doneWeekItems === totalWeekItems;
+          const hasNote = !!(appState.notes[weekObj.week] && appState.notes[weekObj.week].trim());
+          const isNoteOpen = !!appState.openNotes[weekObj.week];
+
+          html += `
+            <article id="week-card-${weekObj.week}" class="rounded-3xl bg-surface-900 border ${isWeekCompleted ? 'border-emerald-500/40 shadow-[0_0_25px_-10px_rgba(16,185,129,0.25)]' : 'border-zinc-800/90'} p-3.5 sm:p-4 space-y-3 transition-all">
+              <!-- Header de la Semana -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-xs font-semibold ${isWeekCompleted ? 'text-emerald-400' : 'text-cyan-400'}">
+                      SEMANA ${weekObj.week}
+                    </span>
+                    <span class="font-mono text-[11px] text-zinc-500">· ${doneWeekItems}/${totalWeekItems}</span>
+                    ${isWeekCompleted ? `
+                      <span class="animate-pop inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        Semana Completada
+                      </span>
+                    ` : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-semibold text-zinc-100 leading-snug">${weekObj.title}</h3>
+                </div>
+              </div>
+
+              <!-- Lista de Tareas de la Semana -->
+              <div class="space-y-2.5">
+                ${weekObj.visibleItems.map(item => renderTaskItem(item, weekObj.week)).join('')}
+              </div>
+
+              <!-- Footer de la Semana: Botón Notas / Takeaways -->
+              <div class="pt-1 border-t border-zinc-800/70">
+                <button onclick="toggleWeekNotes(${weekObj.week})"
+                  class="w-full py-2 px-3 rounded-xl flex items-center justify-between text-xs font-medium transition ${
+                    hasNote
+                      ? 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/15'
+                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-surface-850'
+                  }">
+                  <span class="flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 ${hasNote ? 'text-indigo-400' : 'text-zinc-500'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>Notas / Takeaways ${hasNote ? '(con apuntes)' : ''}</span>
+                  </span>
+                  <svg class="w-4 h-4 transition-transform ${isNoteOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+
+                ${isNoteOpen ? `
+                  <div class="mt-2 space-y-1.5">
+                    <textarea
+                      id="notes-textarea-${weekObj.week}"
+                      rows="3"
+                      oninput="handleNoteInput(${weekObj.week}, this.value)"
+                      placeholder="Anota tus aprendizajes clave de esta semana, ideas para pipelines o notas de DDIA..."
+                      class="w-full bg-surface-950 border border-zinc-800 focus:border-indigo-500/60 focus:outline-none rounded-2xl p-3 text-xs sm:text-sm text-zinc-200 placeholder-zinc-600 leading-relaxed resize-y"
+                    >${escapeHtml(appState.notes[weekObj.week] || '')}</textarea>
+                    <div class="flex justify-between items-center px-1 text-[11px] text-zinc-500">
+                      <span>Se guarda automáticamente en este dispositivo</span>
+                      <span id="note-status-${weekObj.week}" class="font-mono">${hasNote ? 'Guardado ✓' : 'Listo'}</span>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        });
+
+        html += `</section>`;
+      });
+
+      if (visibleWeeksCount === 0) {
+        html = `
+          <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-surface-850 border border-zinc-800 mx-auto flex items-center justify-center text-zinc-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-base font-semibold text-white">No hay tareas en este filtro</h3>
+            <p class="text-xs text-zinc-400 max-w-xs mx-auto">Cambia el filtro superior a "Todos" o selecciona otro mes para ver tus actividades.</p>
+            <button onclick="setStatusFilter('all')" class="px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">
+              Ver todas las tareas
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // Renderizar un ítem individual (Curso, Proyecto o Capítulo DDIA)
+    function renderTaskItem(item, weekNumber) {
+      const isDone = !!appState.completed[item.id];
+      const isDdia = item.type === 'ddia';
+      const isProject = item.type === 'project';
+
+      // Estilos diferenciados: Cian/Índigo para Cursos/Proyectos vs Ámbar/Esmeralda para DDIA
+      const cardBorder = isDone
+        ? 'border-zinc-800/60 bg-surface-950/60 opacity-75'
+        : isDdia
+          ? 'border-amber-500/20 bg-surface-850/90 hover:border-amber-500/40'
+          : 'border-cyan-500/20 bg-surface-850/90 hover:border-cyan-500/40';
+
+      const badgeStyle = isDdia
+        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        : isProject
+          ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+          : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+
+      const checkboxClass = isDone
+        ? (isDdia ? 'custom-checkbox checked-ddia' : 'custom-checkbox checked-course')
+        : 'custom-checkbox border-2 border-zinc-600 bg-surface-950 hover:border-zinc-400';
+
+      return `
+        <div class="rounded-2xl border ${cardBorder} p-3 transition-all flex items-start gap-3">
+          <!-- Checkbox táctil amplio (44x44 area) -->
+          <button
+            onclick="toggleItem('${item.id}', ${weekNumber})"
+            aria-label="Marcar como completado: ${escapeHtml(item.title)}"
+            class="shrink-0 w-9 h-9 -ml-0.5 -mt-0.5 flex items-center justify-center rounded-xl active:scale-90 transition">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center ${checkboxClass}">
+              ${isDone ? `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>` : ''}
+            </span>
+          </button>
+
+          <!-- Cuerpo de la tarjeta -->
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <!-- Etiquetas superiores -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold ${badgeStyle}">
+                ${item.tag}
+              </span>
+              ${item.platform ? `<span class="text-[11px] font-medium text-zinc-400">${item.platform}</span>` : ''}
+              ${item.duration ? `<span class="text-[11px] font-mono text-zinc-500">· ${item.duration}</span>` : ''}
+            </div>
+
+            <!-- Título del curso o capítulo -->
+            <div onclick="toggleItem('${item.id}', ${weekNumber})" class="cursor-pointer">
+              <p class="text-sm font-medium leading-snug ${isDone ? 'line-through text-zinc-500' : 'text-zinc-100'}">
+                ${item.title}
+              </p>
+              ${item.connection ? `
+                <p class="text-xs text-amber-200/75 mt-1 leading-relaxed">
+                  <span class="font-semibold text-amber-400/90">Conexión IA:</span> ${item.connection}
+                </p>
+              ` : ''}
+            </div>
+
+            <!-- Acciones inferiores (Enlace al curso o Copiar Prompt DDIA) -->
+            <div class="pt-1 flex items-center gap-2 flex-wrap">
+              ${item.url ? `
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-950 hover:bg-surface-800 border border-zinc-700/80 text-xs font-medium text-cyan-300 active:scale-95 transition">
+                  <span>Abrir curso</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+              ` : ''}
+
+              ${isDdia ? `
+                <button onclick="copyDdiaPrompt('${item.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-medium text-amber-300 active:scale-95 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                  <span>Copiar prompt de repaso</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Modal de Respaldo JSON / Importar / Reiniciar
+    function openBackupModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      const actions = document.getElementById('modal-actions');
+
+      const backupJson = JSON.stringify({
+        completed: appState.completed,
+        notes: appState.notes,
+        exportedAt: new Date().toISOString()
+      }, null, 2);
+
+      title.textContent = 'Respaldo y Configuración';
+      body.innerHTML = `
+        <p class="text-xs text-zinc-400">Tu progreso se guarda automáticamente en este navegador. Puedes exportar un respaldo JSON para moverlo entre dispositivos o restaurarlo.</p>
+        <div class="space-y-1.5">
+          <label class="text-xs font-medium text-zinc-300 block">Datos JSON actuales / Pegar respaldo para importar:</label>
+          <textarea id="backup-textarea" rows="5" class="w-full bg-surface-950 border border-zinc-800 rounded-2xl p-2.5 font-mono text-[11px] text-zinc-300 focus:outline-none focus:border-cyan-500">${escapeHtml(backupJson)}</textarea>
+        </div>
+      `;
+
+      actions.innerHTML = `
+        <button onclick="exportJsonToClipboard()" class="flex-1 py-2.5 px-3 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/30 transition">
+          Copiar JSON
+        </button>
+        <button onclick="importJsonFromTextarea()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-semibold hover:bg-emerald-500/30 transition">
+          Importar JSON
+        </button>
+        <button onclick="confirmResetProgress()" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/25 transition">
+          Reiniciar
+        </button>
+      `;
+
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function exportJsonToClipboard() {
+      const ta = document.getElementById('backup-textarea');
+      if (ta) {
+        copyTextToClipboard(ta.value, 'Respaldo JSON copiado al portapapeles');
+      }
+    }
+
+    function importJsonFromTextarea() {
+      const ta = document.getElementById('backup-textarea');
+      if (!ta) return;
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (typeof parsed !== 'object' || parsed === null) throw new Error('Formato inválido');
+        appState.completed = parsed.completed || {};
+        appState.notes = parsed.notes || {};
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('Progreso importado correctamente', 'success');
+      } catch (e) {
+        showToast('JSON inválido. Revisa el formato antes de importar.', 'info');
+      }
+    }
+
+    function confirmResetProgress() {
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      const actions = document.getElementById('modal-actions');
+
+      title.textContent = '¿Reiniciar todo el progreso?';
+      body.innerHTML = `<p class="text-xs text-zinc-300">Se borrarán todos los checkboxes tildados y las notas semanales guardadas en este dispositivo. Esta acción no se puede deshacer.</p>`;
+      actions.innerHTML = `
+        <button onclick="closeModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-surface-800 text-zinc-200 text-xs font-semibold">
+          Cancelar
+        </button>
+        <button onclick="executeResetProgress()" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 text-white text-xs font-semibold">
+          Sí, borrar todo
+        </button>
+      `;
+    }
+
+    function executeResetProgress() {
+      appState.completed = {};
+      appState.notes = {};
+      appState.openNotes = {};
+      saveState();
+      renderAll();
+      closeModal();
+      showToast('Progreso reiniciado desde cero', 'info');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderQuickTabs();
+      renderRoadmap();
+    }
+
+    // Cerrar modal al tocar fuera de la tarjeta
+    document.getElementById('modal-backdrop').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
